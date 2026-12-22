@@ -6,10 +6,9 @@
 // @license      MIT
 // @homepageURL  https://github.com/ashutao/genshin-userscripts
 // @supportURL   https://github.com/ashutao/genshin-userscripts/issues
-// @updateURL    https://raw.githubusercontent.com/ashutao/genshin-userscripts/main/dist/gteqs.user.js
-// @downloadURL  https://raw.githubusercontent.com/ashutao/genshin-userscripts/main/dist/gteqs.user.js
 // @description  Adds a floating quick sync button (loads your HoYoLAB account or public UID with live nickname & signature via Enka.Network) and upgrades genshinexploration.com mobile UI (Cards, Totals, unified rarity card, aligned Chest Cross-Check layout, high-contrast progress bars, dimmed completed subtotals, Search bar, 3x3 region grid, persistent region collapse with counts, tab-aware controls, and scroll-to-top). Fallback mode (menu / auto-detected) removes every UI change and keeps only an independent floating refresh menu.
 // @match        https://genshinexploration.com/*
+// @run-at       document-idle
 // @noframes
 // @grant        GM_xmlhttpRequest
 // @grant        unsafeWindow
@@ -18,7 +17,8 @@
 // @connect      api-account-os.hoyolab.com
 // @connect      enka.network
 // @connect      raw.githubusercontent.com
-// @run-at       document-idle
+// @updateURL    https://github.com/ashutao/genshin-userscripts/releases/latest/download/gteqs.user.js
+// @downloadURL  https://github.com/ashutao/genshin-userscripts/releases/latest/download/gteqs.user.js
 // ==/UserScript==
 
 (() => {

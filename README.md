@@ -3,8 +3,8 @@ A collection of Violentmonkey userscripts for Genshin-related websites.
 
 | Script | Install |
 |---|---|
-| **[Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) + [Teyvat.me](https://teyvat.me/) Sync** | **[Install](https://raw.githubusercontent.com/ashutao/genshin-userscripts/main/dist/godqs.user.js)** |
-| **[Genshin True Exploration](https://genshinexploration.com/) Quick Sync** | **[Install](https://raw.githubusercontent.com/ashutao/genshin-userscripts/main/dist/gteqs.user.js)** |
+| **[Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) + [Teyvat.me](https://teyvat.me/) Sync** | **[Install](https://github.com/ashutao/genshin-userscripts/releases/latest/download/godqs.user.js)** |
+| **[Genshin True Exploration](https://genshinexploration.com/) Quick Sync** | **[Install](https://github.com/ashutao/genshin-userscripts/releases/latest/download/gteqs.user.js)** |
 
 ## Install
 1. Install [Violentmonkey](https://violentmonkey.github.io/) (Tampermonkey also works).
@@ -105,17 +105,36 @@ Each script is a folder in `src/` with a `start.js`, and a header file in `meta/
 | Genshin True Exploration Quick Sync | `src/gteqs/` | `meta/gteqs.json` |
 
 1. Run `npm ci` once.
-2. Edit `src/` or `meta/`. Never edit `dist/` by hand.
-3. Run `npm run build` and commit the source together with `dist/`.
+2. Edit `src/` or `meta/`.
+3. Run `npm run build` to verify the build. Output goes to `dist/`, which is git-ignored and not committed.
+4. Run `npm run check:changelog` to validate `CHANGELOG.md`.
 
 - **New feature:** add a module to the script's folder and `import` it.
-- **New script:** add `src/<name>/start.js` and `meta/<name>.json`. No build changes are needed.
+- **New script:** add `src/<name>/start.js` and `meta/<name>.json` (including `version`). No build changes are needed.
 - **New toggle:** give it an (i) info icon with its description.
+- **Version & URLs:** set `version` in `meta/<script>.json`. `updateURL` and `downloadURL` are generated from `package.json`; do not put them in `meta/`.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor guide and PR checklist.
 
 ## Releasing
-1. Raise `version` in the changed script's `meta/` file. Users only get the update if this goes up.
-2. Raise `version` in `package.json`. This creates the GitHub release.
-3. Open a pull request. Its description becomes the release notes.
+Releases use universal tags (`v1.0.0`, `v1.1.0`, ...) tracked in `package.json`.
+
+1. Raise `version` in each changed script's `meta/<script>.json`. Users only receive the update if this goes up.
+2. Raise `version` in `package.json` (e.g. `1.1.0` -> creates tag `v1.1.0`).
+3. Add a section to `CHANGELOG.md`:
+   ```markdown
+   ## v1.1.0
+
+   ### GODQS @version - Fix Teams import
+   Description of what changed.
+   ```
+   The ` - <title>` part is optional. `@version` is replaced with the version from `meta/<script>.json` automatically during release.
+4. Merge to `main`. GitHub Actions creates the `v<version>` release with all built `dist/*.user.js` attached, appends `## New Contributors` (first-time contributors only), and adds the `**Full Changelog**` compare link.
+
+Rules:
+- A pull request that bumps a script version without bumping `package.json` or adding a matching `CHANGELOG.md` section fails the Check workflow.
+- Downgrading any script or `package.json` version fails the Check workflow.
+- Repo/docs-only changes need no version bump and create no release.
 
 ## License
 MIT
