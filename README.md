@@ -3,8 +3,8 @@ A collection of Violentmonkey userscripts for Genshin-related websites.
 
 | Script | Install |
 |---|---|
-| **[Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) + [Teyvat.me](https://teyvat.me/) Sync** | **[Install](https://github.com/ashutao/genshin-userscripts/releases/latest/download/godqs.user.js)** |
-| **[Genshin True Exploration](https://genshinexploration.com/) Quick Sync** | **[Install](https://github.com/ashutao/genshin-userscripts/releases/latest/download/gteqs.user.js)** |
+| **[Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) + [Teyvat.me](https://teyvat.me/) Sync** | **[Install](https://raw.githubusercontent.com/ashutao/genshin-userscripts/main/dist/godqs.user.js)** |
+| **[Genshin True Exploration](https://genshinexploration.com/) Quick Sync** | **[Install](https://raw.githubusercontent.com/ashutao/genshin-userscripts/main/dist/gteqs.user.js)** |
 
 ## Install
 1. Install [Violentmonkey](https://violentmonkey.github.io/) (Tampermonkey also works).
@@ -35,24 +35,24 @@ Brings responsive UI tweaks to [Genshin Optimizer](https://frzyc.github.io/gensh
       <th align="center">Database</th>
     </tr>
     <tr>
-      <td align="center" valign="top"><img width="260" alt="overview" src="https://github.com/user-attachments/assets/8ab37acd-861e-4ba4-a039-704a3d369a5c" /></td>
-      <td align="center" valign="top"><img width="260" alt="db" src="https://github.com/user-attachments/assets/5840d595-e880-4891-906a-cd955394ddd3" /></td>
+      <td align="center" valign="top"><img width="260" alt="overview" src="https://github.com/user-attachments/assets/2c7dbb30-90a5-4a9b-ac06-14bfa1a250e6" /></td>
+      <td align="center" valign="top"><img width="260" alt="db" src="https://github.com/user-attachments/assets/ee210fb1-6e09-49ba-9126-4b7648b28858" /></td>
     </tr>
     <tr>
       <th align="center">Upload</th>
       <th align="center">Sync Teams</th>
     </tr>
     <tr>
-      <td align="center" valign="top"><img width="260" alt="upload" src="https://github.com/user-attachments/assets/51373afe-1ce0-4a31-a527-2582348fdcc9" /></td>
-      <td align="center" valign="top"><img width="260" alt="sync-teams" src="https://github.com/user-attachments/assets/e7bc5f3c-ce2b-41d2-8c7a-240741e2de28" /></td>
+      <td align="center" valign="top"><img width="260" alt="upload" src="https://github.com/user-attachments/assets/8ec36ad8-a1f8-4b18-af02-e712fa9538a8" /></td>
+      <td align="center" valign="top"><img width="260" alt="sync-teams" src="https://github.com/user-attachments/assets/ea1a636c-e8b6-42dc-80cd-a9620ba7a88d" /></td>
     </tr>
     <tr>
-      <th align="center">Nav Style</th>
+      <th align="center">Settings</th>
       <th align="center">API</th>
     </tr>
     <tr>
-      <td align="center" valign="top"><img width="260" alt="nav-style" src="https://github.com/user-attachments/assets/a9e70d95-dd98-410b-93df-0a896f513ba1" /></td>
-      <td align="center" valign="top"><img width="260" alt="api" src="https://github.com/user-attachments/assets/1ce325ba-8c08-4cf3-98c8-a7b64cbe8fbd" /></td>
+      <td align="center" valign="top"><img width="260" alt="settings" src="https://github.com/user-attachments/assets/a6a5c09e-abdb-4c02-8065-beec3ad7bbf8" /></td>
+      <td align="center" valign="top"><img width="260" alt="api" src="https://github.com/user-attachments/assets/48c37243-cb93-4b73-953d-53282fa6df73" /></td>
     </tr>
   </table>
 </details>
@@ -82,14 +82,14 @@ Brings responsive UI tweaks to [Genshin True Exploration](https://genshinexplora
       <th align="center">Totals</th>
     </tr>
     <tr>
-      <td align="center" valign="top"><img width="260" alt="exploration" src="https://github.com/user-attachments/assets/1e8ddde6-ef8a-4ea0-b5a6-3446ce9db125" /></td>
-      <td align="center" valign="top"><img width="260" alt="totals" src="https://github.com/user-attachments/assets/337a73b3-f4e5-415f-b230-35a6ee2211da" /></td>
+      <td align="center" valign="top"><img width="260" alt="exploration" src="https://github.com/user-attachments/assets/840a2a02-97f0-4cff-9bb4-e6edb3fdac4d" /></td>
+      <td align="center" valign="top"><img width="260" alt="totals" src="https://github.com/user-attachments/assets/68fdc374-1126-44c2-9709-d8bc1f768efc" /></td>
     </tr>
     <tr>
       <th align="center" colspan="2">Preview</th>
     </tr>
     <tr>
-      <td align="center" valign="top" colspan="2"><img width="260" alt="preview" src="https://github.com/user-attachments/assets/b692588a-1ac4-431e-9ca4-3218cf975390" /></td>
+      <td align="center" valign="top" colspan="2"><img width="260" alt="preview" src="https://github.com/user-attachments/assets/19e4e9db-a06a-470b-8da8-87896ce15715"" /></td>
     </tr>
   </table>
 </details>
@@ -105,36 +105,17 @@ Each script is a folder in `src/` with a `start.js`, and a header file in `meta/
 | Genshin True Exploration Quick Sync | `src/gteqs/` | `meta/gteqs.json` |
 
 1. Run `npm ci` once.
-2. Edit `src/` or `meta/`.
-3. Run `npm run build` to verify the build. Output goes to `dist/`, which is git-ignored and not committed.
-4. Run `npm run check:changelog` to validate `CHANGELOG.md`.
+2. Edit `src/` or `meta/`. Never edit `dist/` by hand.
+3. Run `npm run build` and commit the source together with `dist/`.
 
 - **New feature:** add a module to the script's folder and `import` it.
-- **New script:** add `src/<name>/start.js` and `meta/<name>.json` (including `version`). No build changes are needed.
+- **New script:** add `src/<name>/start.js` and `meta/<name>.json`. No build changes are needed.
 - **New toggle:** give it an (i) info icon with its description.
-- **Version & URLs:** set `version` in `meta/<script>.json`. `updateURL` and `downloadURL` are generated from `package.json`; do not put them in `meta/`.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor guide and PR checklist.
 
 ## Releasing
-Releases use universal tags (`v1.0.0`, `v1.1.0`, ...) tracked in `package.json`.
-
-1. Raise `version` in each changed script's `meta/<script>.json`. Users only receive the update if this goes up.
-2. Raise `version` in `package.json` (e.g. `1.1.0` -> creates tag `v1.1.0`).
-3. Add a section to `CHANGELOG.md`:
-   ```markdown
-   ## v1.1.0
-
-   ### GODQS @version - Fix Teams import
-   Description of what changed.
-   ```
-   The ` - <title>` part is optional. `@version` is replaced with the version from `meta/<script>.json` automatically during release.
-4. Merge to `main`. GitHub Actions creates the `v<version>` release with all built `dist/*.user.js` attached, appends `## New Contributors` (first-time contributors only), and adds the `**Full Changelog**` compare link.
-
-Rules:
-- A pull request that bumps a script version without bumping `package.json` or adding a matching `CHANGELOG.md` section fails the Check workflow.
-- Downgrading any script or `package.json` version fails the Check workflow.
-- Repo/docs-only changes need no version bump and create no release.
+1. Raise `version` in the changed script's `meta/` file. Users only get the update if this goes up.
+2. Raise `version` in `package.json`. This creates the GitHub release.
+3. Open a pull request. Its description becomes the release notes.
 
 ## License
 MIT

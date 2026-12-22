@@ -24,7 +24,7 @@ To pull any older GitHub releases that aren't listed below, run: `node build/cha
 - **Changelog & Contributors:** Releases automatically resolve `@version` from `meta/*.json`, append `## New Contributors` (first-time contributors only), and include the `**Full Changelog**` compare link.
 - **Scripts:** Both scripts stay at `1.0.0`; this change does not trigger a script release until `package.json` is bumped.
 
-**Existing installs:** Old install links pointed to `dist/` on `main`. Push one transitional release with the new `@updateURL` / `@downloadURL` while `dist/` is still tracked so Violentmonkey auto-migrates users, or reinstall once from the Install links in `README.md`.
+**Existing installs:** Previous install links pointed to `dist/` on `main`. Since `dist/` is no longer tracked, existing installs may stop receiving updates. Reinstall once using the Install links in `README.md` to migrate to the new release-based `@updateURL` / `@downloadURL`.
 
 ## v1.0.0
 
