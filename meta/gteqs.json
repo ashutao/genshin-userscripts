@@ -1,0 +1,28 @@
+{
+  "name": "Genshin True Exploration Quick Sync (GTEQS)",
+  "namespace": "https://genshinexploration.com/",
+  "version": "1.0.0",
+  "author": "ashutao",
+  "license": "MIT",
+  "homepageURL": "https://github.com/ashutao/genshin-userscripts",
+  "supportURL": "https://github.com/ashutao/genshin-userscripts/issues",
+  "updateURL": "https://raw.githubusercontent.com/ashutao/genshin-userscripts/main/dist/gteqs.user.js",
+  "downloadURL": "https://raw.githubusercontent.com/ashutao/genshin-userscripts/main/dist/gteqs.user.js",
+  "description": "Adds a floating quick sync button (loads your HoYoLAB account or public UID with live nickname & signature via Enka.Network) and upgrades genshinexploration.com mobile UI (Cards, Totals, unified rarity card, aligned Chest Cross-Check layout, high-contrast progress bars, dimmed completed subtotals, Search bar, 3x3 region grid, persistent region collapse with counts, tab-aware controls, and scroll-to-top). Fallback mode (menu / auto-detected) removes every UI change and keeps only an independent floating refresh menu.",
+  "match": [
+    "https://genshinexploration.com/*"
+  ],
+  "noframes": true,
+  "grant": [
+    "GM_xmlhttpRequest",
+    "unsafeWindow",
+    "GM_registerMenuCommand"
+  ],
+  "connect": [
+    "sg-public-api.hoyolab.com",
+    "api-account-os.hoyolab.com",
+    "enka.network",
+    "raw.githubusercontent.com"
+  ],
+  "run-at": "document-idle"
+}

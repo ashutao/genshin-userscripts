@@ -1,0 +1,15 @@
+{
+  "name": "genshin-userscripts",
+  "private": true,
+  "type": "module",
+  "description": "Violentmonkey userscripts for Genshin-related websites",
+  "author": "ashutao (https://github.com/ashutao)",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "version": "1.0.0"
+}
