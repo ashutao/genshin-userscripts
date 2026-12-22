@@ -1,13 +1,11 @@
 // ==UserScript==
 // @name         Genshin Optimizer Database Quick Sync (GODQS)
 // @namespace    godqs
+// @version      1.0.0
 // @author       ashutao
 // @license      MIT
 // @homepageURL  https://github.com/ashutao/genshin-userscripts
 // @supportURL   https://github.com/ashutao/genshin-userscripts/issues
-// @updateURL    https://raw.githubusercontent.com/ashutao/genshin-userscripts/main/dist/godqs.user.js
-// @downloadURL  https://raw.githubusercontent.com/ashutao/genshin-userscripts/main/dist/godqs.user.js
-// @version      1.0.0
 // @description  Adaptive desktop & mobile UI for Genshin Optimizer with Teyvat.me API sync (status pill, per-DB account sync, Teams sync, collapsible floating nav bar, and hide-on-scroll). Updated UI toggle for the page restyles (tabs, character art) and a fallback mode with an independent floating menu.
 // @match        https://frzyc.github.io/genshin-optimizer/*
 // @run-at       document-start
@@ -20,6 +18,8 @@
 // @grant        GM_xmlhttpRequest
 // @grant        GM_registerMenuCommand
 // @connect      teyvat.me
+// @updateURL    https://github.com/ashutao/genshin-userscripts/releases/latest/download/godqs.user.js
+// @downloadURL  https://github.com/ashutao/genshin-userscripts/releases/latest/download/godqs.user.js
 // ==/UserScript==
 
 (() => {
