@@ -1,34 +1,73 @@
 name: release
+
 on:
   push:
     branches: [main]
+
 permissions:
   contents: write
-  pull-requests: read
+
+# One release run at a time so quick merges cannot race for the same tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full tags and history for previous tag lookup and fallback notes
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: test -z "$(git status --porcelain)"
-      - name: Release if the version is new
+      - run: |
+          for file in dist/*.user.js; do
+            node --check "$file"
+          done
+      - run: node build/changelog.mjs check
+      - name: Create universal release if version is new
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="v$(jq -r .version package.json)"
-          if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
-          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
-            --jq '.[0].body // ""' > "$RUNNER_TEMP/notes.md"
-          if grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
-            notes=(--notes-file "$RUNNER_TEMP/notes.md")
-          else
-            notes=(--generate-notes)
+          tag="$(node build/changelog.mjs tag)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag already released, skipping."
+            exit 0
           fi
+
+          prev_tag="$(git tag --list 'v*' --sort=-v:refname | grep -Fxv "$tag" | head -n 1 || true)"
+          dir="$RUNNER_TEMP/release"
+          mkdir -p "$dir"
+
+          # Ask GitHub for New Contributors (first-time only) and Full Changelog link.
+          gh_args=(-f "tag_name=$tag" -f "target_commitish=$GITHUB_SHA")
+          if [ -n "$prev_tag" ]; then
+            gh_args+=(-f "previous_tag_name=$prev_tag")
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" "${gh_args[@]}" --jq '.body // ""' > "$dir/gh-notes.md" || true
+
+          code=0
+          node build/changelog.mjs entry "$tag" "$dir/title.txt" "$dir/notes.md" "$dir/gh-notes.md" || code=$?
+          if [ "$code" = 3 ]; then
+            echo "$tag has no CHANGELOG.md entry; falling back to GitHub generated notes."
+            echo "$tag" > "$dir/title.txt"
+            if [ -s "$dir/gh-notes.md" ]; then
+              cp "$dir/gh-notes.md" "$dir/notes.md"
+            else
+              echo "Release $tag." > "$dir/notes.md"
+            fi
+          elif [ "$code" != 0 ]; then
+            exit "$code"
+          fi
+
           gh release create "$tag" dist/*.user.js \
-            --target "$GITHUB_SHA" --title "$tag" "${notes[@]}"
+            --target "$GITHUB_SHA" \
+            --title "$(cat "$dir/title.txt")" \
+            --notes-file "$dir/notes.md" \
+            --latest
+          echo "Released $tag"

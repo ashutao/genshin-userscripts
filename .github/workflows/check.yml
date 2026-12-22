@@ -2,7 +2,11 @@ name: Check
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   check:
@@ -15,12 +19,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Check generated files are up to date
+      - name: Check built script syntax
         run: |
-          status="$(git status --porcelain)"
-          if [ -n "$status" ]; then
-            echo "Build produced uncommitted changes:"
-            echo "$status"
-            git diff
-            exit 1
-          fi
+          for file in dist/*.user.js; do
+            node --check "$file"
+          done
+      - name: Validate CHANGELOG.md
+        run: node build/changelog.mjs check
+      - name: Validate version changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "+refs/heads/$BASE:refs/remotes/origin/$BASE"
+          node build/changelog.mjs check-bumps "origin/$BASE"
