@@ -151,11 +151,26 @@ export function extractFullChangelog(ghNotes) {
   return line ? line.trim() : "";
 }
 
+// Pick the highest release tag strictly below `tag`, preferring tags reachable from HEAD
+// so a patch on an older line does not compare against a newer line's release.
+export function previousTag(tag) {
+  const ver = String(tag || "").replace(/^v/, "");
+  if (!SEMVER.test(ver)) return "";
+  const candidates = (merged) => {
+    try {
+      return git("tag", ...(merged ? ["--merged", "HEAD"] : []), "--list", "v*", "--sort=-v:refname")
+        .split("\n")
+        .filter((t) => t && t !== tag && SEMVER.test(t.slice(1)) && newer(ver, t.slice(1)));
+    } catch {
+      return [];
+    }
+  };
+  return candidates(true)[0] || candidates(false)[0] || "";
+}
+
 function buildCompareLine(tag) {
   try {
-    const prev = git("tag", "--list", "v*", "--sort=-v:refname")
-      .split("\n")
-      .find((t) => t && t !== tag);
+    const prev = previousTag(tag);
     const repoUrl = normalizeRepoUrl(pkgAt().repository);
     if (prev && repoUrl) {
       return `**Full Changelog**: ${repoUrl}/compare/${prev}...${tag}`;
@@ -233,6 +248,11 @@ function main() {
       process.exit(1);
     }
     console.log(`v${ver}`);
+    return;
+  }
+
+  if (cmd === "prev-tag") {
+    console.log(previousTag(args[0] || `v${pkgAt().version}`));
     return;
   }
 
@@ -338,7 +358,7 @@ function main() {
   }
 
   console.error(
-    "usage: node build/changelog.mjs check | tag | entry <tag> <title-file> <notes-file> [gh-notes-file] | check-bumps <base-ref> | backfill"
+    "usage: node build/changelog.mjs check | tag | prev-tag [tag] | entry <tag> <title-file> <notes-file> [gh-notes-file] | check-bumps <base-ref> | backfill"
   );
   process.exit(2);
 }
