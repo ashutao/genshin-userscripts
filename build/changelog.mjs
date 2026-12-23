@@ -295,15 +295,19 @@ function main() {
 
     const bumpedScripts = [];
     for (const name of scripts()) {
-      const cur = metaAt(name).version;
+      const cur = String(metaAt(name).version ?? "");
+      if (!SEMVER.test(cur)) {
+        problems.push(`meta/${name}.json version "${cur}" is not valid x.y.z semver.`);
+        continue;
+      }
       const base = metaAt(name, baseRef);
       if (base && base.version === cur) {
-        const changed = execFileSync("git", ["diff", "--name-only", baseRef, "--", `src/${name}`], {
+        const changed = execFileSync("git", ["diff", "--name-only", baseRef, "--", `src/${name}`, `meta/${name}.json`], {
           cwd: root,
           encoding: "utf8",
         });
         if (changed.trim()) {
-          console.log(`::warning::src/${name} changed but its version is still ${cur}; users will not get this update.`);
+          console.log(`::warning::src/${name} or meta/${name}.json changed but its version is still ${cur}; users will not get this update.`);
         }
         continue;
       }
@@ -350,7 +354,8 @@ function main() {
       return;
     }
     for (const r of missing) {
-      const cleanTitle = (r.name || "").replace(new RegExp(`^${r.tag_name}\\s*-?\\s*`), "").trim();
+      const escapedTag = r.tag_name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const cleanTitle = (r.name || "").replace(new RegExp(`^${escapedTag}\\s*-?\\s*`), "").trim();
       console.log(`## ${r.tag_name}${cleanTitle ? ` - ${cleanTitle}` : ""}\n`);
       console.log((r.body || "").trim() + "\n");
     }
