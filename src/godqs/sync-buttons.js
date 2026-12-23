@@ -115,7 +115,8 @@ export const restoreAdoptedButtons = () => {
 export const injectUploadSyncButton = () => {
   const modals = document.querySelectorAll(".MuiDialog-root, .MuiModal-root");
   modals.forEach((modal) => {
-    if (modal.id === "gl-tm-backdrop") return;
+    if (modal.id === "gl-tm-backdrop" || modal.getAttribute("aria-hidden") === "true") return;
+    if (modal.closest("#gl-tm-backdrop")) return;
     const existingBar = modal.querySelector("#gl-tm-upload-bar");
     if (existingBar) {
       adoptUpdateBtn(modal, existingBar);
