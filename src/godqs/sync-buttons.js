@@ -312,7 +312,6 @@ export function trackClickedDatabase() {
     const btn = e.target && e.target.closest ? e.target.closest("button, [role='button'], label") : null;
     if (!btn) return;
     if (!(btn.textContent || "").trim().toLowerCase().includes("upload")) return;
-    lastClickedDbName = "";
     // Walk up to the INNERMOST card holding both Upload and a single DB name input (not the outer Database section!)
     let cur = btn.parentElement;
     let dbCard = null;
