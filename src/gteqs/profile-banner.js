@@ -5,6 +5,7 @@ const ENKA_PFPS_CACHE_KEY = 'gte_enka_pfps_cache';
 const ENKA_CHARS_CACHE_KEY = 'gte_enka_chars_cache';
 const PROFILE_BANNER_ID = 'gte-profile-bar';
 const ENKA_INFO_URL = 'https://enka.network/api/uid/';
+const ENKA_MISS_TTL = 10 * 60 * 1000;
 const ENKA_PFPS_URL = 'https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/pfps.json';
 const ENKA_CHARS_URL = 'https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/characters.json';
 const ENKA_UI_BASE = 'https://enka.network/ui/';
@@ -34,6 +35,14 @@ export function getCachedProfile(uid) {
   if (!uid) return null;
   const entry = loadEnkaCache()[String(uid)];
   return entry && entry.data ? entry.data : null;
+}
+
+function cacheEnkaMiss(uid) {
+  try {
+    const cache = loadEnkaCache();
+    cache[String(uid)] = { t: Date.now(), exp: Date.now() + ENKA_MISS_TTL, miss: true };
+    saveEnkaCache(cache);
+  } catch { /* ignore */ }
 }
 
 export function extractHoyoAvatar(indexJson) {
@@ -181,6 +190,9 @@ export function fetchEnkaProfile(uid) {
 
   const cache = loadEnkaCache();
   const hit = cache[uid];
+  if (hit && hit.miss && Date.now() < (hit.exp || 0)) {
+    return Promise.resolve(null);
+  }
   if (hit && hit.data && Date.now() < (hit.exp || 0)) {
     return Promise.resolve(hit.data);
   }
@@ -197,6 +209,7 @@ export function fetchEnkaProfile(uid) {
       },
       onload: (r) => {
         if (r.status < 200 || r.status >= 300) {
+          if (r.status === 403 || r.status === 404) cacheEnkaMiss(uid);
           resolve(hit && hit.data ? hit.data : null);
           return;
         }
@@ -204,6 +217,7 @@ export function fetchEnkaProfile(uid) {
           const json = JSON.parse(r.responseText);
           const info = json && json.playerInfo;
           if (!info || (!info.nickname && !info.signature)) {
+            cacheEnkaMiss(uid);
             resolve(null);
             return;
           }
@@ -247,13 +261,18 @@ export function renderProfileBanner() {
   const enkaAvatar = (cached && cached.avatar) || '';
   const avatar = last.avatar || enkaAvatar || '';
   if ((!nickname && !signature) || !avatar) {
-    // Trigger background lookup once so reloaded/existing sessions get nickname, signature & Enka avatar fallback.
+    // Trigger background lookup so reloaded/existing sessions get nickname, signature & Enka avatar fallback.
+    // The stored timestamp is the next allowed attempt: 60s normally, 10min when Enka has no public profile.
     const tried = (renderProfileBanner._tried = renderProfileBanner._tried || {});
-    if (!tried[last.uid] || Date.now() - tried[last.uid] > 60000) {
-      tried[last.uid] = Date.now(); // at most one lookup per UID per minute (a failure can retry later)
+    const now = Date.now();
+    if (!tried[last.uid] || now >= tried[last.uid]) {
+      tried[last.uid] = now + 60000;
       const reqUid = last.uid;
       fetchEnkaProfile(reqUid).then((prof) => {
-        if (!prof) return;
+        if (!prof) {
+          tried[reqUid] = now + ENKA_MISS_TTL;
+          return;
+        }
         const cur = loadLast();
         if (!cur || cur.uid !== reqUid) return; // account was switched while the lookup ran
         lsSet(LAST_KEY, JSON.stringify({
