@@ -5,6 +5,9 @@ import { getRoute, setAttr } from './page-helpers.js';
 /* ---------------- keyboard: only opens when you tap a text field ---------------- */
 let typingTimer = 0;
 let lastKeyAt = 0;
+let autoFocusUntil = 0;
+const GESTURE_MS = 1500;
+const noteNavigation = () => { autoFocusUntil = Date.now() + GESTURE_MS; };
 const isField = (el) => {
   if (!el || el.disabled || el.readOnly) return false;
   if (el.tagName === "TEXTAREA") return true;
@@ -12,7 +15,7 @@ const isField = (el) => {
 };
 const FIELD_WRAP = ".MuiInputBase-root, .MuiAutocomplete-root, .MuiFormControl-root, label";
 const tapIntended = (el) => {
-  if (Date.now() - state.lastPointerAt > 800) return false;
+  if (Date.now() - state.lastPointerAt > GESTURE_MS) return false;
   const t = state.lastPointerTarget;
   if (!t || t === document.body || t === document.documentElement) return false;
   if (el === t || el.contains(t) || (t.contains && t.contains(el))) return true;
@@ -65,6 +68,9 @@ export const tagTop = () => {
 };
 
 export function blockUnwantedKeyboard() {
+  noteNavigation();
+  window.addEventListener("hashchange", noteNavigation);
+  window.addEventListener("popstate", noteNavigation);
   document.addEventListener(
     "pointerdown",
     (e) => {
@@ -85,7 +91,10 @@ export function blockUnwantedKeyboard() {
     (e) => {
       const el = e.target;
       if (!isField(el)) return;
-      if (prefs.enabled && !isFallback() && prefs.noKeyboard && !tapIntended(el) && Date.now() - lastKeyAt > 800) {
+      // Only suppress unexpected auto-focus right after load/navigation; never blur a field
+      // reached by keyboard navigation or a tap whose focus event arrives a little later.
+      const keyboardNav = Date.now() - lastKeyAt <= GESTURE_MS;
+      if (prefs.enabled && !isFallback() && prefs.noKeyboard && !tapIntended(el) && !keyboardNav && Date.now() < autoFocusUntil) {
         try {
           el.blur();
         } catch (_) {}
