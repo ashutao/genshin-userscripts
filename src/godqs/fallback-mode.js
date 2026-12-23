@@ -5,7 +5,7 @@ import { fetchTmGood } from './teyvat-connection.js';
 import { importGoodIntoModal } from './account-upload.js';
 import { state } from './state.js';
 import { openApiSettingsModal, openModal, openTeamsSyncModal } from './popups.js';
-import { getDbSavedAccount, lastClickedDbName } from './sync-buttons.js';
+import { getDbSavedAccount, lastClickedDbName, restoreAdoptedButtons } from './sync-buttons.js';
 import { openDotPopover } from './top-bar.js';
 import { applyPrefs } from './apply-settings.js';
 import { schedule } from './page-updates.js';
@@ -80,6 +80,7 @@ export const getFbRoot = () => {
 
 // Removes everything this script injected into the site (used when fallback kicks in after the UI already started)
 const removeInjectedUi = () => {
+  restoreAdoptedButtons();
   ["gl-nav", "gl-sync-pill", "gl-help-card", "gl-tm-db-status", "gl-tm-teams-btn", "gl-tm-upload-bar", "gl-tm-action-block", "gl-color-overlay", "gl-dot-overlay"].forEach((id) => {
     const n = document.getElementById(id);
     if (n) n.remove();
