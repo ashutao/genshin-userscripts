@@ -211,7 +211,7 @@ export function initMobileUI(launcher) {
         applyCollapseState();
       };
     }
-    if (btn.nextElementSibling !== viewport) {
+    if (viewport.parentElement && btn.nextElementSibling !== viewport) {
       viewport.parentElement.insertBefore(btn, viewport);
     }
 
