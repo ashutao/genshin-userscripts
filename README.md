@@ -89,7 +89,7 @@ Brings responsive UI tweaks to [Genshin True Exploration](https://genshinexplora
       <th align="center" colspan="2">Preview</th>
     </tr>
     <tr>
-      <td align="center" valign="top" colspan="2"><img width="260" alt="preview" src="https://github.com/user-attachments/assets/19e4e9db-a06a-470b-8da8-87896ce15715"" /></td>
+      <td align="center" valign="top" colspan="2"><img width="260" alt="preview" src="https://github.com/user-attachments/assets/19e4e9db-a06a-470b-8da8-87896ce15715" /></td>
     </tr>
   </table>
 </details>
