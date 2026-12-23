@@ -585,19 +585,29 @@ export const enhanceSettingsMobileUI = () => {
       const ord = getNavOrder();
       const hiddenSet = new Set(getNavHidden());
       const visibleMainCount = MAIN_NAV_IDS.filter((m) => !hiddenSet.has(m)).length;
+      const rows = ord.filter(
+        (id) => !(id === "status" && prefs.showPill === false) && NAV_ITEMS.some((x) => x.id === id)
+      );
+      const swapRows = (a, b) => {
+        const next = ord.slice();
+        const ia = next.indexOf(a);
+        const ib = next.indexOf(b);
+        if (ia < 0 || ib < 0) return;
+        [next[ia], next[ib]] = [next[ib], next[ia]];
+        prefs.navOrder = next;
+        savePrefs();
+        reorderNavButtons();
+        renderOrderList();
+      };
       orderList.innerHTML = "";
-      let visIdx = 0;
-      ord.forEach((id, idx) => {
-        if (id === "status" && prefs.showPill === false) return;
+      rows.forEach((id, pos) => {
         const def = NAV_ITEMS.find((x) => x.id === id);
-        if (!def) return;
-        visIdx++;
         const isHidden = hiddenSet.has(id);
-        const lockHide = MAIN_NAV_IDS.includes(id) && !isHidden && visibleMainCount <= 1;
+        const lockHide = (MAIN_NAV_IDS.includes(id) || id === "status") && !isHidden && visibleMainCount <= 1;
         const itemRow = document.createElement("div");
         itemRow.className = "gl-nav-order-item" + (isHidden ? " is-hidden-tab" : "");
         const nm = document.createElement("span");
-        nm.textContent = `${visIdx}. ${def.label}`;
+        nm.textContent = `${pos + 1}. ${def.label}`;
         const btns = document.createElement("span");
         btns.className = "gl-nav-order-btns";
 
@@ -630,27 +640,13 @@ export const enhanceSettingsMobileUI = () => {
         const up = document.createElement("button");
         up.type = "button";
         up.textContent = "▲";
-        up.disabled = idx === 0;
-        up.addEventListener("click", () => {
-          const next = ord.slice();
-          [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
-          prefs.navOrder = next;
-          savePrefs();
-          reorderNavButtons();
-          renderOrderList();
-        });
+        up.disabled = pos === 0;
+        up.addEventListener("click", () => swapRows(id, rows[pos - 1]));
         const dn = document.createElement("button");
         dn.type = "button";
         dn.textContent = "▼";
-        dn.disabled = idx === ord.length - 1;
-        dn.addEventListener("click", () => {
-          const next = ord.slice();
-          [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
-          prefs.navOrder = next;
-          savePrefs();
-          reorderNavButtons();
-          renderOrderList();
-        });
+        dn.disabled = pos === rows.length - 1;
+        dn.addEventListener("click", () => swapRows(id, rows[pos + 1]));
         btns.append(eye, up, dn);
         itemRow.append(nm, btns);
         orderList.appendChild(itemRow);
