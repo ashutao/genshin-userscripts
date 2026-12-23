@@ -35,16 +35,36 @@ export function deliverToPage(msg) {
   }
 }
 
+const REPLAY_DELAYS = [400, 1200, 2500, 5000, 8000, 12000];
+let replaying = false;
+
 export function consumePending() {
+  if (replaying) return;
   let item = null;
+  let raw = null;
   try {
-    const raw = sessionStorage.getItem(PENDING_KEY);
-    if (raw) {
-      sessionStorage.removeItem(PENDING_KEY); // one-shot: a later reload must not resend
-      item = JSON.parse(raw);
-    }
+    raw = sessionStorage.getItem(PENDING_KEY);
+    if (raw) item = JSON.parse(raw);
   } catch { /* ignore */ }
-  if (!item || !item.msg || Date.now() - item.t > 2 * 60 * 1000) return;
-  // The app registers its listener at its own pace; replay a few times (a repeat is harmless).
-  [400, 1200, 2500].forEach((ms) => setTimeout(() => deliverToPage(item.msg), ms));
+  if (!item || !item.msg || Date.now() - item.t > 2 * 60 * 1000) {
+    if (raw) {
+      try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignore */ }
+    }
+    return;
+  }
+  // The app registers its listener at its own pace; replay with backoff and only
+  // clear the stash after the last attempt so a slow cold start cannot lose the payload.
+  replaying = true;
+  const scheduleNext = (i) => {
+    if (i >= REPLAY_DELAYS.length) {
+      replaying = false;
+      try { sessionStorage.removeItem(PENDING_KEY); } catch { /* ignore */ }
+      return;
+    }
+    setTimeout(() => {
+      deliverToPage(item.msg);
+      scheduleNext(i + 1);
+    }, REPLAY_DELAYS[i]);
+  };
+  scheduleNext(0);
 }
