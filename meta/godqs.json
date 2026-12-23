@@ -1,7 +1,7 @@
 {
   "name": "Genshin Optimizer Database Quick Sync (GODQS)",
   "namespace": "godqs",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "ashutao",
   "license": "MIT",
   "homepageURL": "https://github.com/ashutao/genshin-userscripts",
