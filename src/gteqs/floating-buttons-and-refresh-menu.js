@@ -127,7 +127,8 @@ export function toast(msg, ms) {
 // ===========================================================================
 // PART 1: Floating GTE launcher (runs on genshinexploration.com)
 // Fetches your HoYoLAB data with Violentmonkey's GM_xmlhttpRequest (needs to be
-// logged in to hoyolab.com in this browser) and hands it to a fresh app tab.
+// logged in to hoyolab.com in this browser), stashes it in sessionStorage, and
+// replays it into this tab after navigation/reload.
 // ===========================================================================
 export function createLauncher() {
   const UI_PREF_KEY = 'gte_launcher_use_mobile_ui';
