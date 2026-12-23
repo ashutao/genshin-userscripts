@@ -34,7 +34,7 @@ export const clearStore = (key) => {
 };
 
 export const DEFAULT_NAV_ORDER = ["characters", "artifacts", "teams", "weapons", "settings", "status"];
-const DEFAULTS = { enabled: true, nav: true, autoHideNav: true, navCollapsed: false, hideArt: true, noKeyboard: true, navPos: "bottom", navSize: "normal", navAccent: "", navBg: "", navOrder: DEFAULT_NAV_ORDER, navHidden: ["status"], hideTopBar: false, updatedUi: true, showPill: true, collapsed: { silly: false, storage: false, help: true } };
+const DEFAULTS = { enabled: true, nav: true, autoHideNav: true, navCollapsed: false, noKeyboard: true, navPos: "bottom", navSize: "normal", navAccent: "", navBg: "", navOrder: DEFAULT_NAV_ORDER, navHidden: ["status"], hideTopBar: false, updatedUi: true, showPill: true, collapsed: { silly: false, storage: false, help: true } };
 export let prefs = { ...DEFAULTS, ...(readStore(PREFS_KEY, {}) || {}) };
 prefs.enabled = true; // the master "Genshin Optimizer Database Quick Sync" switch was removed; unload the script in Violentmonkey to stop it
 export const savePrefs = () => writeStore(PREFS_KEY, prefs);

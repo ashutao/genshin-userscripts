@@ -42,7 +42,7 @@ export const schedule = () => {
   });
 };
 
-const IGNORE_PORTAL = ".MuiPopover-root, .MuiPopper-root, .MuiTooltip-popper, .MuiSnackbar-root, #gl-nav, #gl-tm-backdrop, #gl-toast, #gl-sync-pill, #gl-fb-host, #gl-color-overlay, #gl-dot-overlay, #gl-help-card, #gl-tm-db-status, #gl-tm-teams-btn";
+const IGNORE_PORTAL = ".MuiPopover-root, .MuiPopper-root, .MuiTooltip-popper, .MuiSnackbar-root, #gl-nav, #gl-tm-backdrop, #gl-toast, #gl-sync-pill, #gl-fb-host, #gl-color-overlay, #gl-dot-overlay, #gl-help-card, #gl-tm-db-status, #gl-tm-teams-btn, #gl-tm-upload-bar, #gl-tm-action-block";
 export const observer = new MutationObserver((muts) => {
   if (inPass) return;
   for (const m of muts) {

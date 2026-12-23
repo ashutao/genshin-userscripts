@@ -83,16 +83,26 @@ const adoptUpdateBtn = (modal, bar) => {
     (el) => !bar.contains(el) && (el.textContent || "").trim().toLowerCase().includes("update database")
   );
   if (!real) return;
-  const oldFooter = real.closest(".MuiCardContent-root, .MuiDialogActions-root, .MuiBox-root") || real.parentElement;
-  if (!adoptedButtons.has(real)) {
-    adoptedButtons.set(real, {
-      parent: real.parentElement,
-      nextSibling: real.nextSibling,
-      footer: oldFooter && !oldFooter.contains(bar) && oldFooter.querySelectorAll("button, input, textarea").length === 0 ? oldFooter : null,
-    });
-  }
+  const oldParent = real.parentElement;
+  const oldNext = real.nextSibling;
+  const oldFooter = real.closest(".MuiCardContent-root, .MuiDialogActions-root, .MuiBox-root") || oldParent;
   real.dataset.glUpd = "1";
   block.insertBefore(real, block.firstChild);
+  const footerToHide =
+    oldFooter &&
+    oldFooter !== modal &&
+    !oldFooter.contains(bar) &&
+    oldFooter.querySelectorAll("button, input, textarea").length === 0 &&
+    !(oldFooter.textContent || "").trim()
+      ? oldFooter
+      : null;
+  if (!adoptedButtons.has(real)) {
+    adoptedButtons.set(real, {
+      parent: oldParent,
+      nextSibling: oldNext,
+      footer: footerToHide,
+    });
+  }
   const saved = adoptedButtons.get(real);
   if (saved.footer) saved.footer.style.display = "none";
 };
