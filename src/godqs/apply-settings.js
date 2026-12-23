@@ -15,7 +15,7 @@ export const applyPrefs = () => {
   if (typeof syncTopBarSpacer === "function") syncTopBarSpacer();
   setAttr("data-gl-nav-pos", ["bottom", "top", "floating"].includes(prefs.navPos) ? prefs.navPos : "bottom");
   setAttr("data-gl-nav-size", NAV_SIZES[prefs.navSize] ? prefs.navSize : "normal");
-  document.documentElement.style.setProperty("--gl-nav-h", NAV_SIZES[prefs.navSize] || "54px");
+  document.documentElement.style.setProperty("--gl-nav-h", NAV_SIZES[prefs.navSize] || NAV_SIZES.normal);
   if (prefs.navAccent) document.documentElement.style.setProperty("--gl-nav-accent", prefs.navAccent);
   else document.documentElement.style.removeProperty("--gl-nav-accent");
   if (prefs.navBg) document.documentElement.style.setProperty("--gl-nav-bg", prefs.navBg);
