@@ -73,6 +73,8 @@ export const getDbSavedAccount = (dbKey) => {
   return state.tmConfig.accountId || (state.tmConfig.accounts[0]?.id ? String(state.tmConfig.accounts[0].id) : "");
 };
 
+const adoptedButtons = new Map();
+
 // Moves GO's own "Update Database" button into our action block; safe to call repeatedly (retries until it exists).
 const adoptUpdateBtn = (modal, bar) => {
   const block = bar.querySelector("#gl-tm-action-block");
@@ -82,10 +84,30 @@ const adoptUpdateBtn = (modal, bar) => {
   );
   if (!real) return;
   const oldFooter = real.closest(".MuiCardContent-root, .MuiDialogActions-root, .MuiBox-root") || real.parentElement;
+  if (!adoptedButtons.has(real)) {
+    adoptedButtons.set(real, {
+      parent: real.parentElement,
+      nextSibling: real.nextSibling,
+      footer: oldFooter && !oldFooter.contains(bar) && oldFooter.querySelectorAll("button, input, textarea").length === 0 ? oldFooter : null,
+    });
+  }
   real.dataset.glUpd = "1";
   block.insertBefore(real, block.firstChild);
-  if (oldFooter && !oldFooter.contains(bar) && oldFooter.querySelectorAll("button, input, textarea").length === 0) {
-    oldFooter.style.display = "none";
+  const saved = adoptedButtons.get(real);
+  if (saved.footer) saved.footer.style.display = "none";
+};
+
+// Puts GO's adopted button back where it belonged before our UI is removed (e.g. auto-fallback).
+export const restoreAdoptedButtons = () => {
+  for (const [btn, saved] of adoptedButtons) {
+    adoptedButtons.delete(btn);
+    if (!btn.isConnected) continue;
+    if (saved.footer) saved.footer.style.display = "";
+    delete btn.dataset.glUpd;
+    const parent = saved.parent && saved.parent.isConnected ? saved.parent : btn.parentElement;
+    if (!parent) continue;
+    const ref = saved.nextSibling && saved.nextSibling.parentNode === parent ? saved.nextSibling : null;
+    parent.insertBefore(btn, ref);
   }
 };
 
