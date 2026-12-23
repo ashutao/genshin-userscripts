@@ -93,6 +93,7 @@ const removeInjectedUi = () => {
 // Fills GO's own open "Database Upload" dialog with your Teyvat.me data (no changes to the dialog's layout).
 const findUploadDialog = () =>
   Array.from(document.querySelectorAll(".MuiDialog-root, .MuiModal-root")).find((m) => {
+    if (m.getAttribute("aria-hidden") === "true" || m.closest("#gl-tm-backdrop")) return false;
     const t = (m.textContent || "").toLowerCase();
     return (
       t.includes("database upload") ||
