@@ -40,7 +40,7 @@ jobs:
             exit 0
           fi
 
-          prev_tag="$(git tag --list 'v*' --sort=-v:refname | grep -Fxv "$tag" | head -n 1 || true)"
+          prev_tag="$(node build/changelog.mjs prev-tag "$tag")"
           dir="$RUNNER_TEMP/release"
           mkdir -p "$dir"
 
