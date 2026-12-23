@@ -26,6 +26,23 @@ To pull any older GitHub releases that aren't listed below, run: `node build/cha
 
 **Existing installs:** Previous install links pointed to `dist/` on `main`. Since `dist/` is no longer tracked, existing installs may stop receiving updates. Reinstall once using the Install links in `README.md` to migrate to the new release-based `@updateURL` / `@downloadURL`.
 
+## v1.1.0
+
+### GODQS @version - Bug fixes
+- Restore Genshin Optimizer's own "Update Database" button into the Upload dialog when auto-fallback removes our injected UI.
+- Ignore hidden MUI dialogs when injecting the Upload bar or looking up the open Upload dialog in fallback mode.
+- Use visible row positions for the icon order arrows and disable the Status eye control when it cannot be hidden.
+- Keep the selected database when an unrelated "Upload" control is clicked.
+- Limit keyboard-popup blocking to unexpected auto-focus after load/navigation so keyboard navigation and taps are never blurred.
+
+### GTEQS @version - Bug fixes
+- Keep the pending HoYoLAB payload until replay finishes and use backoff retries so a slow app start cannot lose the data.
+- Cache missing Enka profiles and back off for 10 minutes instead of polling every minute for UIDs with no public profile.
+
+### Repo
+- Pick the actual predecessor tag when generating New Contributors and Full Changelog notes.
+- Fix a malformed image tag in `README.md` and guard the changelog helper's CLI entry point.
+
 ## v1.0.0
 
 ### GODQS 1.0.0
