@@ -67,7 +67,11 @@ const tmRequest = (path, { method = "GET", headers = {} } = {}) => {
 };
 
 export const fetchTmAccounts = async () => {
+  const reqToken = state.tmConfig.token;
   const res = await tmRequest("/accounts?limit=50");
+  if (state.tmConfig.token !== reqToken) {
+    throw new Error("Teyvat.me API token changed during request.");
+  }
   const raw = res.data;
   const list = Array.isArray(raw?.data)
     ? raw.data
@@ -101,6 +105,7 @@ export const fetchTmAccounts = async () => {
 
 // Always revalidates with If-None-Match when a snapshot for THAT account is cached (a 304 saves the download).
 export const fetchTmGood = async ({ accountId = null } = {}) => {
+  const reqToken = state.tmConfig.token;
   let resolvedId = accountId ? String(accountId).trim() : state.tmConfig.accountId;
   if (!resolvedId) {
     await fetchTmAccounts();
@@ -116,6 +121,9 @@ export const fetchTmGood = async ({ accountId = null } = {}) => {
   if (cached && cached.etag && cached.good) hdrs["If-None-Match"] = cached.etag;
 
   const res = await tmRequest(`/accounts/${encodeURIComponent(resolvedId)}/good`, { headers: hdrs });
+  if (state.tmConfig.token !== reqToken) {
+    throw new Error("Teyvat.me API token changed during request.");
+  }
   if (res.status === 304 && cached && cached.good) {
     cached.fetchedAt = new Date().toISOString();
     saveTmCache();

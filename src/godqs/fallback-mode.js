@@ -85,6 +85,9 @@ const removeInjectedUi = () => {
     const n = document.getElementById(id);
     if (n) n.remove();
   });
+  const fbDotOv = fbShadow && fbShadow.getElementById("gl-dot-overlay");
+  if (fbDotOv) fbDotOv.remove();
+  document.querySelectorAll(".gl-s-caret").forEach((el) => el.remove());
   document.querySelectorAll('[data-gl-s-collapsed="1"]').forEach((card) => {
     Array.from(card.children).forEach((el) => {
       if (el.getAttribute("data-gl-s-head") !== "1" && el.style.display === "none") {

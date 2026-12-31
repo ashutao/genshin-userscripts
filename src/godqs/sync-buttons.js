@@ -77,6 +77,9 @@ const adoptedButtons = new Map();
 
 // Moves GO's own "Update Database" button into our action block; safe to call repeatedly (retries until it exists).
 const adoptUpdateBtn = (modal, bar) => {
+  for (const btn of adoptedButtons.keys()) {
+    if (!btn.isConnected) adoptedButtons.delete(btn);
+  }
   const block = bar.querySelector("#gl-tm-action-block");
   if (!block || block.querySelector('[data-gl-upd="1"]')) return;
   const real = Array.from(modal.querySelectorAll("button")).find(
@@ -241,6 +244,7 @@ export const injectUploadSyncButton = () => {
       meta.textContent = `Fetching #${selectedAccId || "auto"} from teyvat.me...`;
       try {
         const { good, fromCache, accountId: usedId } = await fetchTmGood({ accountId: selectedAccId || null });
+        if (!modal.isConnected) return;
         const mode = await importGoodIntoModal(modal, good, usedId);
         const c = Array.isArray(good.characters) ? good.characters.length : 0;
         const w = Array.isArray(good.weapons) ? good.weapons.length : 0;

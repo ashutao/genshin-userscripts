@@ -304,12 +304,14 @@ export const openTeamsSyncModal = async () => {
     status.textContent = "Fetching fresh snapshot from teyvat.me...";
     try {
       const { good, fromCache } = await fetchTmGood();
+      if (!m.backdrop.isConnected) return;
       const teams = extractTeamsFromPayload(good);
       renderTeams(
         teams,
         teams.length > 0 ? (fromCache ? "unchanged since last fetch" : "live snapshot") : ""
       );
     } catch (err) {
+      if (!m.backdrop.isConnected) return;
       status.className = "gl-tm-status is-err";
       status.textContent = err.message || String(err);
     } finally {

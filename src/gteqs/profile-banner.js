@@ -272,7 +272,10 @@ export function renderProfileBanner() {
       const reqUid = last.uid;
       fetchEnkaProfile(reqUid).then((prof) => {
         if (!prof) {
-          tried[reqUid] = now + ENKA_MISS_TTL;
+          const entry = loadEnkaCache()[String(reqUid)];
+          if (entry && entry.miss && Date.now() < (entry.exp || 0)) {
+            tried[reqUid] = entry.exp;
+          }
           return;
         }
         const cur = loadLast();

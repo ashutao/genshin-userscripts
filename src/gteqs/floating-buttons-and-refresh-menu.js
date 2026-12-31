@@ -108,6 +108,7 @@ let toastTimer = null;
 export function toast(msg, ms) {
   let t = uiById(TOAST_ID);
   if (!msg) {
+    clearTimeout(toastTimer);
     if (t) t.classList.remove('gte-on');
     return;
   }
@@ -287,6 +288,7 @@ export function createLauncher() {
       const uid = input.value.trim();
       const server = detectServer(uid);
       if (!server) {
+        previewSeq += 1;
         uidPreview.classList.remove('gte-on');
         uidPreview.removeAttribute('href');
         uidPreview.textContent = '';
@@ -404,6 +406,7 @@ export function createLauncher() {
     const go = async (acc) => {
       const seq = ++refreshSeq;
       sheetRefreshSeq = seq;
+      toast('');
       setBusy(true);
       setStatus('Fetching ' + (acc.label || 'UID ' + acc.uid) + ' from HoYoLAB…');
       const err = await runRefresh(acc, seq);
