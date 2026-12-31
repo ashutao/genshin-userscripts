@@ -152,7 +152,7 @@ const ensureSyncBar = () => {
     pill.id = "gl-sync-pill";
     pill.type = "button";
     pill.title = "Teyvat.me API settings";
-    pill.innerHTML = '<span class="gl-sync-dot"></span><span class="gl-sync-label"></span>';
+    pill.innerHTML = '<span class="gl-sync-dot"></span><span class="gl-sync-label">teyvat.me</span>';
     pill.style.padding = "6px";
     pill.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -166,7 +166,11 @@ const ensureSyncBar = () => {
   if (!pill.querySelector(".gl-sync-label")) {
     const lbl = document.createElement("span");
     lbl.className = "gl-sync-label";
+    lbl.textContent = "teyvat.me";
     pill.appendChild(lbl);
+  } else {
+    const lbl = pill.querySelector(".gl-sync-label");
+    if (lbl && lbl.textContent !== "teyvat.me") lbl.textContent = "teyvat.me";
   }
 
   const isDesktop = window.innerWidth >= 769;
@@ -236,6 +240,7 @@ const ensureSyncBar = () => {
   pill.style.removeProperty("display");
   pill.style.removeProperty("position");
   pill.style.removeProperty("top");
+  pill.style.removeProperty("left");
   pill.style.removeProperty("right");
   pill.style.removeProperty("z-index");
   pill.style.removeProperty("transform");
@@ -263,6 +268,8 @@ export const refreshSyncBar = () => {
     if (old) old.remove();
     const dotOv = document.getElementById("gl-dot-overlay");
     if (dotOv) dotOv.remove();
+    const fbDotOv = fbShadow && fbShadow.getElementById("gl-dot-overlay");
+    if (fbDotOv) fbDotOv.remove();
     return;
   }
   const noKey = !state.tmConfig.token;

@@ -61,6 +61,8 @@ export const openModal = ({ title, bodyNodes = [], footerNodes = [] }) => {
 };
 
 /* ---------------- 1) API Settings Modal (Settings > Database) ---------------- */
+let apiTestSeq = 0;
+
 export const openApiSettingsModal = () => {
   const tokenField = document.createElement("div");
   tokenField.className = "gl-tm-field";
@@ -136,20 +138,23 @@ export const openApiSettingsModal = () => {
   testBtn.className = "gl-tm-btn";
   testBtn.textContent = "Test & Load Accounts";
   testBtn.addEventListener("click", async () => {
+    const seq = ++apiTestSeq;
     const prevCfg = JSON.parse(JSON.stringify(state.tmConfig));
     const prevCache = state.tmCache;
     commitTmCreds(tokenInput.value.trim(), acctInput.value.trim());
-    testBtn.disabled = true;
+    testBtn.disabled = clearBtn.disabled = saveBtn.disabled = true;
     status.className = "gl-tm-status";
     status.textContent = "Contacting teyvat.me/api/v1/accounts...";
     try {
       const list = await fetchTmAccounts();
+      if (seq !== apiTestSeq) return;
       populateAccountSelect(list);
       acctInput.value = state.tmConfig.accountId || "";
       acctSelect.value = acctInput.value;
       status.className = "gl-tm-status is-ok";
       status.textContent = `Connected! Found ${list.length} account(s). Selected #${acctInput.value || "?"}.`;
     } catch (err) {
+      if (seq !== apiTestSeq) return;
       // a failed test must not wipe the previously saved token, accounts and cached snapshots
       state.tmConfig = prevCfg;
       state.tmCache = prevCache;
@@ -159,7 +164,7 @@ export const openApiSettingsModal = () => {
       status.className = "gl-tm-status is-err";
       status.textContent = err.message || String(err);
     } finally {
-      testBtn.disabled = false;
+      testBtn.disabled = clearBtn.disabled = saveBtn.disabled = false;
     }
   });
 
@@ -168,6 +173,7 @@ export const openApiSettingsModal = () => {
   clearBtn.className = "gl-tm-btn is-danger";
   clearBtn.textContent = "Clear Saved";
   clearBtn.addEventListener("click", () => {
+    apiTestSeq++;
     state.tmConfig = { token: "", accountId: "", accounts: [], dbAccounts: {} };
     state.tmCache = { byAccount: {} };
     clearStore(TM_KEY);
@@ -192,6 +198,7 @@ export const openApiSettingsModal = () => {
   });
 
   saveBtn.addEventListener("click", () => {
+    apiTestSeq++;
     commitTmCreds(tokenInput.value.trim(), acctInput.value.trim());
     syncDbHeaderButtonState();
     toast("Teyvat.me API settings saved");
@@ -297,12 +304,14 @@ export const openTeamsSyncModal = async () => {
     status.textContent = "Fetching fresh snapshot from teyvat.me...";
     try {
       const { good, fromCache } = await fetchTmGood();
+      if (!m.backdrop.isConnected) return;
       const teams = extractTeamsFromPayload(good);
       renderTeams(
         teams,
         teams.length > 0 ? (fromCache ? "unchanged since last fetch" : "live snapshot") : ""
       );
     } catch (err) {
+      if (!m.backdrop.isConnected) return;
       status.className = "gl-tm-status is-err";
       status.textContent = err.message || String(err);
     } finally {

@@ -81,9 +81,19 @@ export const getFbRoot = () => {
 // Removes everything this script injected into the site (used when fallback kicks in after the UI already started)
 const removeInjectedUi = () => {
   restoreAdoptedButtons();
-  ["gl-nav", "gl-sync-pill", "gl-help-card", "gl-tm-db-status", "gl-tm-teams-btn", "gl-tm-upload-bar", "gl-tm-action-block", "gl-color-overlay", "gl-dot-overlay"].forEach((id) => {
+  ["gl-nav", "gl-sync-pill", "gl-help-card", "gl-tm-db-status", "gl-tm-teams-btn", "gl-tm-upload-bar", "gl-tm-action-block", "gl-tm-backdrop", "gl-color-overlay", "gl-dot-overlay"].forEach((id) => {
     const n = document.getElementById(id);
     if (n) n.remove();
+  });
+  const fbDotOv = fbShadow && fbShadow.getElementById("gl-dot-overlay");
+  if (fbDotOv) fbDotOv.remove();
+  document.querySelectorAll(".gl-s-caret").forEach((el) => el.remove());
+  document.querySelectorAll('[data-gl-s-collapsed="1"]').forEach((card) => {
+    Array.from(card.children).forEach((el) => {
+      if (el.getAttribute("data-gl-s-head") !== "1" && el.style.display === "none") {
+        el.style.display = "";
+      }
+    });
   });
   document
     .querySelectorAll("[data-gl-s],[data-gl-c-init],[data-gl-s-head],[data-gl-s-collapsed],[data-gl-topbar-spacer],[data-gl-upd]")

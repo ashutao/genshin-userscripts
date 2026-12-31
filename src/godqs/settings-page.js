@@ -259,7 +259,7 @@ export const enhanceSettingsMobileUI = () => {
             <li><b>Per-DB Account:</b> Open any database's <b>Upload</b> menu to pick its default Teyvat.me account and run manual syncs.</li>
             <li><b>Title Bar API Dot:</b> Shows green when your Teyvat.me API key is saved or amber when missing — tap it on any page to open API settings.</li>
             <li><b>Teams Sync:</b> On the <b>Teams</b> page, tap <b>Sync Teams</b> (reads local cache first; tap <b>Refresh API</b> when you want a fresh pull). Bare <code>Traveler</code> maps to your active element automatically.</li>
-            <li><b>Mobile Toggles:</b> Use the switches above to toggle UI polish, bottom nav, hide-on-scroll, title-bar hiding, keyboard block, and character art hiding.</li>
+            <li><b>Mobile Toggles:</b> Use the switches above to toggle UI polish, bottom nav, hide-on-scroll, title-bar hiding, and keyboard block.</li>
           </ul>
         `;
 

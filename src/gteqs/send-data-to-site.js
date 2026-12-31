@@ -39,7 +39,7 @@ const REPLAY_DELAYS = [400, 1200, 2500, 5000, 8000, 12000];
 let replaying = false;
 
 export function consumePending() {
-  if (replaying) return;
+  if (replaying || !/^\/app(?:\.html)?\/?$/.test(location.pathname)) return;
   let item = null;
   let raw = null;
   try {

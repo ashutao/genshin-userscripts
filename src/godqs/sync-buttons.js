@@ -77,22 +77,35 @@ const adoptedButtons = new Map();
 
 // Moves GO's own "Update Database" button into our action block; safe to call repeatedly (retries until it exists).
 const adoptUpdateBtn = (modal, bar) => {
+  for (const btn of adoptedButtons.keys()) {
+    if (!btn.isConnected) adoptedButtons.delete(btn);
+  }
   const block = bar.querySelector("#gl-tm-action-block");
   if (!block || block.querySelector('[data-gl-upd="1"]')) return;
   const real = Array.from(modal.querySelectorAll("button")).find(
     (el) => !bar.contains(el) && (el.textContent || "").trim().toLowerCase().includes("update database")
   );
   if (!real) return;
-  const oldFooter = real.closest(".MuiCardContent-root, .MuiDialogActions-root, .MuiBox-root") || real.parentElement;
-  if (!adoptedButtons.has(real)) {
-    adoptedButtons.set(real, {
-      parent: real.parentElement,
-      nextSibling: real.nextSibling,
-      footer: oldFooter && !oldFooter.contains(bar) && oldFooter.querySelectorAll("button, input, textarea").length === 0 ? oldFooter : null,
-    });
-  }
+  const oldParent = real.parentElement;
+  const oldNext = real.nextSibling;
+  const oldFooter = real.closest(".MuiCardContent-root, .MuiDialogActions-root, .MuiBox-root") || oldParent;
   real.dataset.glUpd = "1";
   block.insertBefore(real, block.firstChild);
+  const footerToHide =
+    oldFooter &&
+    oldFooter !== modal &&
+    !oldFooter.contains(bar) &&
+    oldFooter.querySelectorAll("button, input, textarea").length === 0 &&
+    !(oldFooter.textContent || "").trim()
+      ? oldFooter
+      : null;
+  if (!adoptedButtons.has(real)) {
+    adoptedButtons.set(real, {
+      parent: oldParent,
+      nextSibling: oldNext,
+      footer: footerToHide,
+    });
+  }
   const saved = adoptedButtons.get(real);
   if (saved.footer) saved.footer.style.display = "none";
 };
@@ -231,6 +244,7 @@ export const injectUploadSyncButton = () => {
       meta.textContent = `Fetching #${selectedAccId || "auto"} from teyvat.me...`;
       try {
         const { good, fromCache, accountId: usedId } = await fetchTmGood({ accountId: selectedAccId || null });
+        if (!modal.isConnected) return;
         const mode = await importGoodIntoModal(modal, good, usedId);
         const c = Array.isArray(good.characters) ? good.characters.length : 0;
         const w = Array.isArray(good.weapons) ? good.weapons.length : 0;

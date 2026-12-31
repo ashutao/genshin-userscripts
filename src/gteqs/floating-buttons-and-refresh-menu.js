@@ -108,6 +108,7 @@ let toastTimer = null;
 export function toast(msg, ms) {
   let t = uiById(TOAST_ID);
   if (!msg) {
+    clearTimeout(toastTimer);
     if (t) t.classList.remove('gte-on');
     return;
   }
@@ -189,8 +190,10 @@ export function createLauncher() {
     }
   }
 
+  let refreshSeq = 0;
+
   // Fetch from HoYoLAB, then refresh THIS tab with the data. Resolves to an error string, or null on success.
-  async function runRefresh(acc) {
+  async function runRefresh(acc, seq = ++refreshSeq) {
     let json;
     let profile = null;
     try {
@@ -199,8 +202,10 @@ export function createLauncher() {
         fetchEnkaProfile(acc.uid)
       ]);
     } catch (err) {
+      if (seq !== refreshSeq) return null;
       return describeError(err);
     }
+    if (seq !== refreshSeq) return null;
     if (!json || typeof json !== 'object') return 'HoYoLAB returned an empty response.';
     if (json.retcode !== undefined && json.retcode !== 0) {
       return 'HoYoLAB replied: ' + (json.message || 'error') + ' (retcode ' + json.retcode + ').';
@@ -222,8 +227,8 @@ export function createLauncher() {
     const payloadMsg = { gte: 1, v: VERSION, uid: String(acc.uid), server: acc.server, payload: json };
     const hash = lsGet(UI_PREF_KEY) !== '0' ? '#gte-new' : '#gte-orig';
     const target = SITE + '/app.html' + hash;
-    const onApp = /\/app\.html$/.test(location.pathname);
-
+    const onApp = /^\/app(?:\.html)?\/?$/.test(location.pathname);
+    
     if (!stashPending(payloadMsg)) {
       if (onApp) {
         deliverToPage(payloadMsg); // storage blocked: update in place without a refresh
@@ -283,6 +288,7 @@ export function createLauncher() {
       const uid = input.value.trim();
       const server = detectServer(uid);
       if (!server) {
+        previewSeq += 1;
         uidPreview.classList.remove('gte-on');
         uidPreview.removeAttribute('href');
         uidPreview.textContent = '';
@@ -370,10 +376,15 @@ export function createLauncher() {
     overlay.append(sheet);
     uiMount().append(overlay);
 
+    let sheetRefreshSeq = null;
     const onKey = (e) => {
       if (e.key === 'Escape') close();
     };
     function close() {
+      if (sheetRefreshSeq !== null && sheetRefreshSeq === refreshSeq) {
+        refreshSeq += 1;
+        sheetRefreshSeq = null;
+      }
       clearTimeout(previewTimer);
       previewSeq += 1;
       document.removeEventListener('keydown', onKey);
@@ -393,14 +404,20 @@ export function createLauncher() {
       });
     };
     const go = async (acc) => {
+      const seq = ++refreshSeq;
+      sheetRefreshSeq = seq;
+      toast('');
       setBusy(true);
       setStatus('Fetching ' + (acc.label || 'UID ' + acc.uid) + ' from HoYoLAB…');
-      const err = await runRefresh(acc);
+      const err = await runRefresh(acc, seq);
+      if (seq !== refreshSeq) return;
       if (err) {
+        sheetRefreshSeq = null;
         setStatus(err, true);
         setBusy(false);
         return;
       }
+      sheetRefreshSeq = null;
       close();
     };
 
@@ -484,8 +501,10 @@ export function createLauncher() {
   }
 
   async function quickRefresh(last) {
+    const seq = ++refreshSeq;
     toast('Refreshing ' + (last.label || 'UID ' + last.uid) + '…', 0);
-    const err = await runRefresh(last);
+    const err = await runRefresh(last, seq);
+    if (seq !== refreshSeq) return;
     if (err) {
       toast('');
       openSheet(err);
@@ -507,11 +526,12 @@ export function createLauncher() {
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => btn.addEventListener(t, () => clearTimeout(timer)));
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
-    btn.onclick = () => {
-      if (long) {
+    btn.onclick = (e) => {
+      if (long && e.detail !== 0) {
         long = false;
         return;
       }
+      long = false;
       const last = loadLast();
       if (lsGet(QUICK_KEY) === '1' && last) quickRefresh(last);
       else openSheet();
@@ -551,7 +571,7 @@ export function initOriginalDock(launcher) {
       return Boolean(t && t.closest && t.closest(OWN_UI));
     };
     if (muts.every(own)) return;
-    if (!document.getElementById(DOCK_ID) || !document.getElementById('gte-launcher-btn')) ensure();
+    if (!document.getElementById(DOCK_ID) || !document.getElementById('gte-launcher-btn') || !document.getElementById(SCROLL_TOP_ID)) ensure();
     else if (!document.getElementById('gte-profile-bar') && document.querySelector('h1')) launcher.renderProfileBanner();
   }).observe(document.body, { childList: true, subtree: true });
 }

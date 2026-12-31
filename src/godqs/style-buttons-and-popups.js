@@ -4,7 +4,7 @@ export const BUTTON_AND_POPUP_CSS = `/* ========================================
 
 :root {
   --gl-accent: #4a90e2;
-  --gl-nav-h: 54px;
+  --gl-nav-h: 56px;
   --gl-tm-bg: #0f172a;
   --gl-tm-surface: #1e293b;
   --gl-tm-border: rgba(148, 163, 184, 0.25);

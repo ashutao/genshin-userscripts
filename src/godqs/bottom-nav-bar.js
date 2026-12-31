@@ -200,7 +200,6 @@ export const ensureNav = () => {
 
   nav.append(itemsWrap, handle);
   applyNavCollapsed(nav, Boolean(prefs.navCollapsed));
-  applyNavVisibility();
 
   const appBar = document.querySelector("header.MuiAppBar-root, .MuiAppBar-root");
   if (appBar) {
@@ -213,5 +212,6 @@ export const ensureNav = () => {
     if (ff) nav.style.fontFamily = ff;
   }
   document.body.appendChild(nav);
+  applyNavVisibility();
   syncNav();
 };

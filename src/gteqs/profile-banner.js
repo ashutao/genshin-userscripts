@@ -37,10 +37,12 @@ export function getCachedProfile(uid) {
   return entry && entry.data ? entry.data : null;
 }
 
-function cacheEnkaMiss(uid) {
+function cacheEnkaMiss(uid, prevData = null) {
   try {
     const cache = loadEnkaCache();
-    cache[String(uid)] = { t: Date.now(), exp: Date.now() + ENKA_MISS_TTL, miss: true };
+    cache[String(uid)] = prevData
+      ? { t: Date.now(), exp: Date.now() + ENKA_MISS_TTL, miss: true, data: prevData }
+      : { t: Date.now(), exp: Date.now() + ENKA_MISS_TTL, miss: true };
     saveEnkaCache(cache);
   } catch { /* ignore */ }
 }
@@ -205,11 +207,11 @@ export function fetchEnkaProfile(uid) {
       timeout: 10000,
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'genshin-true-exploration-userscript/1.0.0'
+        'User-Agent': 'genshin-true-exploration-userscript/1.1.1'
       },
       onload: (r) => {
         if (r.status < 200 || r.status >= 300) {
-          if (r.status === 403 || r.status === 404) cacheEnkaMiss(uid);
+          if (r.status === 403 || r.status === 404) cacheEnkaMiss(uid, hit && hit.data ? hit.data : null);
           resolve(hit && hit.data ? hit.data : null);
           return;
         }
@@ -270,17 +272,32 @@ export function renderProfileBanner() {
       const reqUid = last.uid;
       fetchEnkaProfile(reqUid).then((prof) => {
         if (!prof) {
-          tried[reqUid] = now + ENKA_MISS_TTL;
+          const entry = loadEnkaCache()[String(reqUid)];
+          if (entry && entry.miss && Date.now() < (entry.exp || 0)) {
+            tried[reqUid] = entry.exp;
+          }
           return;
         }
         const cur = loadLast();
         if (!cur || cur.uid !== reqUid) return; // account was switched while the lookup ran
+        const nextLabel = prof.nickname || cur.label || '';
+        const nextSig = prof.signature || cur.signature || '';
+        const nextLevel = prof.level !== null ? prof.level : (cur.level ?? null);
+        const nextAvatar = cur.avatar || prof.avatar || '';
+        if (
+          nextLabel === (cur.label || '') &&
+          nextSig === (cur.signature || '') &&
+          nextLevel === (cur.level ?? null) &&
+          nextAvatar === (cur.avatar || '')
+        ) {
+          return;
+        }
         lsSet(LAST_KEY, JSON.stringify({
           ...cur,
-          label: prof.nickname || cur.label || '',
-          signature: prof.signature || cur.signature || '',
-          level: prof.level !== null ? prof.level : (cur.level ?? null),
-          avatar: cur.avatar || prof.avatar || ''
+          label: nextLabel,
+          signature: nextSig,
+          level: nextLevel,
+          avatar: nextAvatar
         }));
         renderProfileBanner();
       });
