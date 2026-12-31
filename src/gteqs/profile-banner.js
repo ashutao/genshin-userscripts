@@ -207,7 +207,7 @@ export function fetchEnkaProfile(uid) {
       timeout: 10000,
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'genshin-true-exploration-userscript/1.1.0'
+        'User-Agent': 'genshin-true-exploration-userscript/1.1.1'
       },
       onload: (r) => {
         if (r.status < 200 || r.status >= 300) {
