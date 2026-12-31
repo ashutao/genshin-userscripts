@@ -227,8 +227,8 @@ export function createLauncher() {
     const payloadMsg = { gte: 1, v: VERSION, uid: String(acc.uid), server: acc.server, payload: json };
     const hash = lsGet(UI_PREF_KEY) !== '0' ? '#gte-new' : '#gte-orig';
     const target = SITE + '/app.html' + hash;
-    const onApp = /\/app\.html$/.test(location.pathname);
-
+    const onApp = /^\/app(?:\.html)?\/?$/.test(location.pathname);
+    
     if (!stashPending(payloadMsg)) {
       if (onApp) {
         deliverToPage(payloadMsg); // storage blocked: update in place without a refresh
